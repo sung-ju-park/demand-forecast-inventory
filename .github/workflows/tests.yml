@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install numpy pandas pyarrow scipy numba matplotlib pytest
+      # M5 원본 데이터는 저장소에 없으므로, 작은 가상 데이터로 도는 테스트만 실행합니다.
+      - name: 지표·미래 정보 차단·품절 탐지·재고 시뮬레이션 테스트
+        run: python -m pytest -q tests

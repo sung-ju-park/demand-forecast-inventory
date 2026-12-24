@@ -1,0 +1,11 @@
+data/m5
+data/m5/
+data/cache/
+data/submissions/
+results/forecasts/
+results/lgbm_fold3_lag*.txt
+results/log_*.txt
+__pycache__/
+*.pyc
+.venv/
+data/_m5_repo/

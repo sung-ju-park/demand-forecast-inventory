@@ -1,0 +1,91 @@
+﻿행사,유형,카테고리,판매 변화(%),횟수
+SuperBowl,Sporting,FOODS,6.4,6
+SuperBowl,Sporting,HOUSEHOLD,-13.0,6
+SuperBowl,Sporting,HOBBIES,-6.3,6
+ValentinesDay,Cultural,FOODS,-11.0,6
+ValentinesDay,Cultural,HOUSEHOLD,-16.5,6
+ValentinesDay,Cultural,HOBBIES,-13.2,6
+PresidentsDay,National,FOODS,4.3,6
+PresidentsDay,National,HOUSEHOLD,22.9,6
+PresidentsDay,National,HOBBIES,5.5,6
+LentStart,Religious,FOODS,8.1,6
+LentStart,Religious,HOUSEHOLD,-3.3,6
+LentStart,Religious,HOBBIES,-0.1,6
+LentWeek2,Religious,FOODS,-0.9,6
+LentWeek2,Religious,HOUSEHOLD,5.2,6
+LentWeek2,Religious,HOBBIES,11.6,6
+StPatricksDay,Cultural,FOODS,-3.9,6
+StPatricksDay,Cultural,HOUSEHOLD,-0.2,6
+StPatricksDay,Cultural,HOBBIES,3.3,6
+Purim End,Religious,FOODS,-1.3,6
+Purim End,Religious,HOUSEHOLD,0.1,6
+Purim End,Religious,HOBBIES,0.7,6
+OrthodoxEaster,Religious,FOODS,1.0,5
+OrthodoxEaster,Religious,HOUSEHOLD,-4.4,5
+OrthodoxEaster,Religious,HOBBIES,-4.4,5
+Pesach End,Religious,FOODS,-5.4,6
+Pesach End,Religious,HOUSEHOLD,-0.2,6
+Pesach End,Religious,HOBBIES,2.8,6
+Cinco De Mayo,Cultural,FOODS,9.0,5
+Cinco De Mayo,Cultural,HOUSEHOLD,-0.8,5
+Cinco De Mayo,Cultural,HOBBIES,2.9,5
+Mother's day,Cultural,FOODS,-10.8,6
+Mother's day,Cultural,HOUSEHOLD,-18.7,6
+Mother's day,Cultural,HOBBIES,-14.4,6
+MemorialDay,National,FOODS,2.1,5
+MemorialDay,National,HOUSEHOLD,18.1,5
+MemorialDay,National,HOBBIES,-4.9,5
+NBAFinalsStart,Sporting,FOODS,9.2,5
+NBAFinalsStart,Sporting,HOUSEHOLD,6.1,5
+NBAFinalsStart,Sporting,HOBBIES,1.6,5
+NBAFinalsEnd,Sporting,FOODS,-8.0,5
+NBAFinalsEnd,Sporting,HOUSEHOLD,3.1,5
+NBAFinalsEnd,Sporting,HOBBIES,-5.6,5
+Father's day,Cultural,FOODS,-13.2,4
+Father's day,Cultural,HOUSEHOLD,-10.4,4
+Father's day,Cultural,HOBBIES,-6.7,4
+IndependenceDay,National,FOODS,9.8,5
+IndependenceDay,National,HOUSEHOLD,-6.0,5
+IndependenceDay,National,HOBBIES,-21.9,5
+Ramadan starts,Religious,FOODS,-0.4,5
+Ramadan starts,Religious,HOUSEHOLD,-1.9,5
+Ramadan starts,Religious,HOBBIES,3.1,5
+Eid al-Fitr,Religious,FOODS,-1.8,5
+Eid al-Fitr,Religious,HOUSEHOLD,-2.1,5
+Eid al-Fitr,Religious,HOBBIES,-7.1,5
+LaborDay,National,FOODS,32.6,5
+LaborDay,National,HOUSEHOLD,33.2,5
+LaborDay,National,HOBBIES,11.6,5
+ColumbusDay,National,FOODS,11.0,5
+ColumbusDay,National,HOUSEHOLD,3.3,5
+ColumbusDay,National,HOBBIES,-7.3,5
+Halloween,Cultural,FOODS,-7.1,5
+Halloween,Cultural,HOUSEHOLD,-21.1,5
+Halloween,Cultural,HOBBIES,-15.0,5
+EidAlAdha,Religious,FOODS,-4.2,5
+EidAlAdha,Religious,HOUSEHOLD,-6.2,5
+EidAlAdha,Religious,HOBBIES,-5.9,5
+VeteransDay,National,FOODS,9.2,5
+VeteransDay,National,HOUSEHOLD,4.2,5
+VeteransDay,National,HOBBIES,4.0,5
+Thanksgiving,National,FOODS,-24.5,5
+Thanksgiving,National,HOUSEHOLD,-35.7,5
+Thanksgiving,National,HOBBIES,-57.9,5
+Christmas,National,FOODS,-99.9,5
+Christmas,National,HOUSEHOLD,-100.0,5
+Christmas,National,HOBBIES,-100.0,5
+Chanukah End,Religious,FOODS,4.2,5
+Chanukah End,Religious,HOUSEHOLD,3.9,5
+Chanukah End,Religious,HOBBIES,3.2,5
+NewYear,National,FOODS,-19.7,5
+NewYear,National,HOUSEHOLD,-9.9,5
+NewYear,National,HOBBIES,-30.1,5
+OrthodoxChristmas,Religious,FOODS,6.3,5
+OrthodoxChristmas,Religious,HOUSEHOLD,7.4,5
+OrthodoxChristmas,Religious,HOBBIES,2.7,5
+MartinLutherKingDay,National,FOODS,7.0,5
+MartinLutherKingDay,National,HOUSEHOLD,17.9,5
+MartinLutherKingDay,National,HOBBIES,7.4,5
+Easter,Cultural,FOODS,-7.2,5
+Easter,Cultural,HOUSEHOLD,-12.2,5
+Easter,Cultural,HOBBIES,-14.1,5

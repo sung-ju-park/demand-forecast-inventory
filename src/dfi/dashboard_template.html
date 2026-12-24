@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수요예측 → 발주 대시보드 | 월마트 M5 캘리포니아 4개 매장</title>
+<meta name="description" content="상품×매장 12,196개의 28일 수요예측과, 그 예측으로 발주했을 때의 재고·품절을 함께 보는 대시보드">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root{
+  --surface:#ffffff; --plane:#f5f6f8; --ink:#18202b; --ink2:#5d6877; --ink3:#8a94a3;
+  --hair:#e4e7eb; --axis:#c4c9d0;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s7:#6a4ce2; --s8:#ec4647;
+  --tag:#fff6d6; --tag-edge:#e9d48a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--plane);color:var(--ink);font-family:Pretendard,system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:var(--s1)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+header.top{background:var(--surface);border-bottom:1px solid var(--hair)}
+header.top .wrap{display:flex;gap:24px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+header.top nav{display:flex;gap:18px;font-size:14px;flex-wrap:wrap}
+header.top nav a{color:var(--ink2);text-decoration:none}
+header.top nav a:hover{color:var(--ink)}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em}
+.intro{padding:44px 0 18px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.25;letter-spacing:-.025em;margin:0 0 14px;max-width:22ch}
+.lede{font-size:17px;color:var(--ink2);max-width:62ch;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:22px 0 0;padding:0;list-style:none;font-size:15px}
+.facts b{font-size:20px;letter-spacing:-.02em;margin-right:4px;font-variant-numeric:tabular-nums}
+section.block{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:28px;margin:22px 0}
+h2{font-size:21px;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--ink2);margin:0 0 18px;max-width:70ch}
+.note{font-size:13px;color:var(--ink3);margin:10px 0 0;max-width:80ch}
+
+/* 상품 탐색 */
+.picker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.picker label{font-size:14px;color:var(--ink2)}
+select,input[type=search]{font:inherit;font-size:15px;border:1px solid var(--axis);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+input[type=search]{min-width:220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;border:1px solid var(--hair);background:var(--plane);color:var(--ink2);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.explore{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+#chart-item{height:380px}
+.toggles{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--ink2);margin-top:8px}
+.toggles label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+/* 가격표처럼 생긴 상품 정보 — 이 페이지에서 유일하게 '튀는' 요소 */
+.tag{background:var(--tag);border:1px solid var(--tag-edge);border-radius:6px 6px 14px 6px;padding:18px 18px 16px;position:relative;
+  box-shadow:0 1px 0 var(--tag-edge)}
+.tag:before{content:"";position:absolute;top:14px;right:14px;width:12px;height:12px;border-radius:50%;background:var(--plane);border:1px solid var(--tag-edge)}
+.tag .code{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tag .name{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:2px 0 10px}
+.tag dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 14px;font-size:14px}
+.tag dt{color:var(--ink2)}
+.tag dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.tag .order{border-top:1px dashed var(--tag-edge);padding-top:12px}
+.tag .order .big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.tag .order .big small{font-size:16px;font-weight:600;margin-left:2px}
+.tag .order p{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;background:#fff;border:1px solid var(--tag-edge)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.chart{height:360px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--hair);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{color:var(--ink2);font-weight:600;font-size:13px;border-bottom:1px solid var(--axis);white-space:normal;vertical-align:bottom}
+tr.me td{font-weight:700}
+tr.ref td{color:var(--ink2)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--ink2);font-size:14px}
+.scroll{overflow-x:auto}
+footer{padding:30px 0 50px;color:var(--ink3);font-size:13px}
+@media (max-width:860px){
+  .explore,.two{grid-template-columns:1fr}
+  section.block{padding:20px 16px}
+  #chart-item{height:320px}
+  header.top nav{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">수요예측 → 발주</span>
+  <nav aria-label="페이지 안 이동">
+    <a href="#item">상품별 보기</a><a href="#inventory">재고 효과</a><a href="#models">모델 비교</a><a href="#drivers">수요 요인</a>
+    <a href="https://github.com/sung-ju-park/demand-forecast-inventory">GitHub</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>예측을 잘하면 재고가 얼마나 줄어드는지까지 확인했습니다</h1>
+    <p class="lede">월마트 캘리포니아 4개 매장, 상품×매장 12,196개의 다음 28일 판매를 예측하고, 그 예측으로 매주 발주했을 때 품절과 재고 금액이 어떻게 달라지는지 시뮬레이션했습니다. 아래에서 상품을 하나 골라 보세요.</p>
+    <ul class="facts" id="facts"></ul>
+  </div>
+
+  <section class="block" id="item" aria-labelledby="h-item">
+    <h2 id="h-item">상품별 보기</h2>
+    <p class="sub">최근 16주 판매, 품절이 의심되는 구간, 2016년 5월 23일부터 28일 동안의 예측과 실제 판매를 함께 보여 줍니다. 가격표에는 첫 발주일 기준 목표재고를 적었습니다.</p>
+    <div class="picker">
+      <div class="chips" role="group" aria-label="상품 묶음">
+        <button class="chip" data-g="top" aria-pressed="true">많이 팔리는 상품</button>
+        <button class="chip" data-g="stockout" aria-pressed="false">품절 의심이 있던 상품</button>
+        <button class="chip" data-g="intermittent" aria-pressed="false">가끔 팔리는 상품</button>
+        <button class="chip" data-g="lumpy" aria-pressed="false">가끔, 많이 팔리는 상품</button>
+      </div>
+      <label for="sel">상품</label><select id="sel"></select>
+    </div>
+    <div class="explore">
+      <div>
+        <div id="chart-item" role="img" aria-label="선택한 상품의 판매량과 예측"></div>
+        <div class="toggles" id="toggles"></div>
+      </div>
+      <aside class="tag" id="tag" aria-live="polite"></aside>
+    </div>
+    <p class="note">빨간 음영은 '직전 56일 판매 분포로 볼 때 그만큼 연속으로 0개일 확률이 0.1% 미만'인 구간입니다. 가격표상으로는 판매 중이었는데 판매가 0이었으므로 품절로 의심합니다. 예측 구간의 품절 표시는 실제 판매를 본 뒤 사후에 계산한 것입니다.</p>
+  </section>
+
+  <section class="block" id="inventory" aria-labelledby="h-inv">
+    <h2 id="h-inv">같은 품절률을 맞추는 데 재고가 얼마나 필요한가</h2>
+    <p class="sub" id="inv-sub"></p>
+    <div class="two">
+      <div id="chart-frontier" class="chart" role="img" aria-label="채움률과 평균 재고 금액의 관계"></div>
+      <div class="scroll"><table id="tbl-inv"></table><p class="note" id="inv-note"></p></div>
+    </div>
+  </section>
+
+  <section class="block" id="models" aria-labelledby="h-models">
+    <h2 id="h-models">모델을 한 단계씩 쌓았을 때</h2>
+    <p class="sub">WRMSSE는 M5 대회 공식 지표입니다. 매장 전체부터 상품×매장까지 8개 수준에서 오차를 재서 판매 금액 비중으로 평균합니다. 낮을수록 좋습니다. fold1은 설정을 고르는 데만 쓰고, 점수는 fold2·fold3 평균입니다. '어제 판매량 그대로'(1.89)는 너무 커서 그림에서 빼고 표에만 두었습니다.</p>
+    <div id="chart-ladder" class="chart" style="height:430px" role="img" aria-label="모델별 WRMSSE"></div>
+    <details><summary>숫자 표로 보기</summary><div class="scroll"><table id="tbl-ladder"></table></div></details>
+    <h2 style="margin-top:28px;font-size:18px">M5 대회 상위 팀과 같은 기준으로 비교 (2016-05-23 ~ 06-19, 캘리포니아 4개 매장)</h2>
+    <div class="scroll"><table id="tbl-top"></table></div>
+    <p class="note">대회 상위 팀의 실제 제출 예측(주최 측 공개)을 이 프로젝트와 같은 범위·같은 지표로 다시 채점했습니다. 대회는 3개 주 10개 매장 전체로 순위를 매겼으므로 순위 자체를 비교한 것은 아닙니다. 기본 모델은 fold1 결과로 미리 정한 'LightGBM (전체 학습)'이고, 평균 앙상블은 평가 구간을 본 뒤 더 좋게 나온 것이라 참고용입니다.</p>
+  </section>
+
+  <section class="block" id="drivers" aria-labelledby="h-drv">
+    <h2 id="h-drv">무엇이 판매를 움직이나</h2>
+    <div class="two">
+      <div><p class="sub" style="margin-bottom:6px">행사가 있는 날, 평소 같은 요일보다 판매가 얼마나 달라졌나 (2011~2016 중앙값)</p>
+        <div id="chart-events" class="chart" style="height:420px" role="img" aria-label="행사별 판매 변화"></div></div>
+      <div><p class="sub" style="margin-bottom:6px">LightGBM이 예측할 때 기댄 정보 (SHAP 기여 비중)</p>
+        <div id="chart-shap" class="chart" style="height:250px" role="img" aria-label="정보 묶음별 기여 비중"></div>
+        <div class="scroll"><table id="tbl-snap"></table></div>
+        <p class="note" id="price-note"></p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">데이터: M5 Forecasting 대회(월마트, 2011-01-29 ~ 2016-06-19). 대회 상위 팀 예측: 대회 주최 측 공개 자료. 코드는 Claude와 함께 작성했고, 무엇을 만들지 정하고 결과가 맞는지 확인하는 일은 직접 했습니다. — 박성주</div></footer>
+
+<script>window.DATA = __DATA__;</script>
+<script>
+(function(){
+const D = window.DATA;
+const C = {ink:'#18202b', ink2:'#5d6877', hair:'#e4e7eb', axis:'#c4c9d0',
+  s:['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647']};
+const FONT = {family:'Pretendard, system-ui, sans-serif', size:13, color:C.ink2};
+const base = (extra={}) => Object.assign({
+  font:FONT, paper_bgcolor:'#fff', plot_bgcolor:'#fff', margin:{l:52,r:16,t:10,b:44},
+  hoverlabel:{font:{family:FONT.family,size:13,color:C.ink}, bgcolor:'#fff', bordercolor:C.axis},
+  xaxis:{gridcolor:C.hair, linecolor:C.axis, zeroline:false, tickfont:FONT},
+  yaxis:{gridcolor:C.hair, linecolor:C.axis, zeroline:false, tickfont:FONT, rangemode:'tozero'},
+  showlegend:false}, extra);
+const CFG = {displayModeBar:false, responsive:true};
+const fmt = (x,d=0) => Number(x).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+// ---- 요약 숫자 ----
+document.getElementById('facts').innerHTML = D.facts.map(f=>`<li><b>${f.v}</b>${f.k}</li>`).join('');
+
+// ---- 상품별 보기 ----
+const MODELS = D.fc_models; // [{key,label,color}]
+const shown = new Set(D.fc_default);
+const tg = document.getElementById('toggles');
+tg.innerHTML = MODELS.map(m=>`<label><input type="checkbox" data-k="${m.key}" ${shown.has(m.key)?'checked':''}><span class="sw" style="background:${m.color}"></span>${m.label}</label>`).join('');
+tg.addEventListener('change', e=>{const k=e.target.dataset.k; e.target.checked?shown.add(k):shown.delete(k); draw(cur);});
+const sel = document.getElementById('sel');
+let group = 'top', cur = null;
+function fillSelect(){
+  const list = D.series.filter(s=>s.groups.includes(group));
+  sel.innerHTML = list.map(s=>`<option value="${s.i}">${s.item} · ${s.store}</option>`).join('');
+  cur = list[0]; draw(cur);
+}
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  group=b.dataset.g; fillSelect();}));
+sel.addEventListener('change',()=>{cur=D.series.find(s=>s.i==sel.value); draw(cur);});
+const dayStr = (k) => { const d=new Date(Date.UTC(2011,0,29)); d.setUTCDate(d.getUTCDate()+k); return d.toISOString().slice(0,10); };
+
+function draw(s){
+  if(!s) return;
+  const hx = s.hist.map((_,j)=>dayStr(s.h0+j)), tx = s.test.map((_,j)=>dayStr(D.test0+j));
+  const traces = [
+    {x:hx, y:s.hist, type:'scatter', mode:'lines', line:{color:C.ink2,width:1.6}, name:'실제 판매', hovertemplate:'%{x}<br>실제 %{y}개<extra></extra>'},
+    {x:tx, y:s.test, type:'scatter', mode:'lines+markers', line:{color:C.ink,width:2}, marker:{size:5,color:C.ink}, name:'실제 판매(예측 기간)', hovertemplate:'%{x}<br>실제 %{y}개<extra></extra>'},
+  ];
+  MODELS.forEach(m=>{ if(shown.has(m.key)) traces.push({x:tx, y:s.fc[m.key], type:'scatter', mode:'lines',
+    line:{color:m.color,width:2.2,dash:m.dash||'solid'}, name:m.label, hovertemplate:`%{x}<br>${m.label} %{y:.1f}개<extra></extra>`}); });
+  const shapes = s.so.map(([a,b])=>({type:'rect', xref:'x', yref:'paper', x0:dayStr(a), x1:dayStr(b), y0:0, y1:1, fillcolor:'rgba(236,70,71,0.14)', line:{width:0}}));
+  shapes.push({type:'line', xref:'x', yref:'paper', x0:dayStr(D.test0), x1:dayStr(D.test0), y0:0, y1:1, line:{color:C.axis,width:1,dash:'dot'}});
+  Plotly.react('chart-item', traces, base({shapes, hovermode:'x unified',
+    annotations:[{x:dayStr(D.test0), y:1, xref:'x', yref:'paper', text:' 예측 시작', showarrow:false, xanchor:'left', yanchor:'top', font:{size:12,color:C.ink2}}],
+    xaxis:Object.assign(base().xaxis,{tickformat:'%-m월 %-d일'}),
+    yaxis:Object.assign(base().yaxis,{title:{text:'하루 판매량(개)',font:FONT}})}), CFG);
+  const o = s.order;
+  document.getElementById('tag').innerHTML = `
+    <div class="code">${s.item} · ${s.store}</div>
+    <div class="name">${s.dept_ko}</div>
+    <dl>
+      <dt>판매 패턴</dt><dd><span class="pill">${s.cls_ko}</span></dd>
+      <dt>평균 몇 일에 한 번 팔리나</dt><dd>${s.adi===null?'-':fmt(s.adi,2)+'일'}</dd>
+      <dt>팔릴 때 변동성 (CV²)</dt><dd>${s.cv2===null?'-':fmt(s.cv2,2)}</dd>
+      <dt>가격</dt><dd>$${fmt(s.price,2)}</dd>
+      <dt>최근 1년 품절 의심일</dt><dd>${s.so_days}일</dd>
+      <dt>28일 예측 합 / 실제</dt><dd>${fmt(s.fc_sum,0)} / ${fmt(s.act_sum,0)}개</dd>
+    </dl>
+    <div class="order">
+      <div style="font-size:13px;color:var(--ink2)">첫 발주 목표재고 (채움률 목표 95%)</div>
+      <div class="big">${fmt(o.S,0)}<small>개</small></div>
+      <p>앞으로 ${D.cover_days}일 예측 ${fmt(o.mu,1)}개 + 안전재고 ${fmt(o.S-o.mu,1)}개. 안전재고는 이전 구간에서 이 상품 예측이 실제로 틀린 정도로 정했습니다.</p>
+    </div>`;
+}
+fillSelect();
+
+// ---- 재고 효과 ----
+document.getElementById('inv-sub').textContent = D.inv.sub;
+const ft = D.inv.curves.map((c,k)=>({x:c.fill.map(v=>v*100), y:c.inv, type:'scatter', mode:'lines+markers', name:c.label,
+  line:{color:c.color,width:c.key==='LightGBM'?3:2}, marker:{size:7,color:c.color},
+  text:c.alpha.map(a=>`목표 분위수 ${a}`), hovertemplate:`${c.label}<br>채움률 %{x:.1f}%<br>평균 재고 $%{y:,.0f}<br>%{text}<extra></extra>`}));
+const lastPts = D.inv.curves.map(c=>({x:c.fill[c.fill.length-1]*100, y:c.inv[c.inv.length-1], text:' '+c.label, showarrow:false, xanchor:'left', font:{size:12,color:C.ink}}));
+Plotly.newPlot('chart-frontier', ft, base({margin:{l:70,r:16,t:10,b:48}, showlegend:true,
+  legend:{x:0.01, y:0.99, bgcolor:'rgba(255,255,255,0.85)', font:Object.assign({},FONT,{color:C.ink})},
+  shapes:[{type:'line', x0:95, x1:95, yref:'paper', y0:0, y1:1, line:{color:C.axis,dash:'dot',width:1}}],
+  xaxis:Object.assign(base().xaxis,{title:{text:'채움률: 수요 중 바로 판매한 비율(%)',font:FONT}, range:[D.inv.xmin,99]}),
+  yaxis:Object.assign(base().yaxis,{title:{text:'평균 재고 금액($)',font:FONT}, rangemode:'normal'})}), CFG);
+const it = document.getElementById('tbl-inv');
+it.innerHTML = `<thead><tr><th>예측 방법</th><th>채움률 95%에 필요한 재고($)</th><th>현업식 규칙 대비</th></tr></thead><tbody>${
+  D.inv.table.map(r=>`<tr class="${r.key==='LightGBM'?'me':''}"><td>${r.label}</td><td>${fmt(r.inv95)}</td><td>${r.key==='WeekdayMean4'?'기준':(r.vs_rule>0?'+':'')+fmt(r.vs_rule,1)+'%'}</td></tr>`).join('')}</tbody>`;
+document.getElementById('inv-note').textContent = D.inv.note;
+
+// ---- 모델 비교 ----
+const L = D.ladder.filter(r=>r.key!=='Naive');
+Plotly.newPlot('chart-ladder', [{type:'bar', orientation:'h', y:L.map(r=>r.name), x:L.map(r=>r.avg),
+  marker:{color:L.map(r=>r.color)}, text:L.map(r=>fmt(r.avg,3)), textposition:'outside', cliponaxis:false,
+  textfont:{color:C.ink,size:12}, hovertemplate:'%{y}<br>WRMSSE %{x:.3f}<extra></extra>'}],
+  base({margin:{l:250,r:50,t:10,b:44}, bargap:0.35,
+    xaxis:Object.assign(base().xaxis,{title:{text:'WRMSSE (fold2·3 평균, 낮을수록 좋음)',font:FONT}}),
+    yaxis:{autorange:'reversed', tickfont:Object.assign({},FONT,{color:C.ink}), linecolor:C.axis}}), CFG);
+document.getElementById('tbl-ladder').innerHTML = `<thead><tr><th>단계</th><th>모델</th><th>fold1(튜닝)</th><th>fold2</th><th>fold3</th><th>평균</th><th>지난주 같은 요일 대비 개선</th><th>WAPE</th><th>편향</th></tr></thead><tbody>${
+  D.ladder.map(r=>`<tr><td>${r.stage}</td><td>${r.name}</td><td>${fmt(r.w1,3)}</td><td>${fmt(r.w2,3)}</td><td>${fmt(r.w3,3)}</td><td>${fmt(r.avg,3)}</td><td>${fmt(r.fva,1)}%</td><td>${fmt(r.wape,1)}%</td><td>${fmt(r.bias,1)}%</td></tr>`).join('')}</tbody>`;
+document.getElementById('tbl-top').innerHTML = `<thead><tr><th>예측</th><th>WRMSSE</th><th>1위 대비</th><th>편향</th></tr></thead><tbody>${
+  D.vs_top.map(r=>`<tr class="${r.mine?'me':'ref'}"><td>${r.name}</td><td>${fmt(r.w,3)}</td><td>${r.gap===0?'-':(r.gap>0?'+':'')+fmt(r.gap,1)+'%'}</td><td>${fmt(r.bias,1)}%</td></tr>`).join('')}</tbody>`;
+
+// ---- 수요 요인 ----
+const E = D.events;
+const cats = [['FOODS','식품',C.s[0]],['HOUSEHOLD','생활용품',C.s[1]],['HOBBIES','취미용품',C.s[2]]];
+Plotly.newPlot('chart-events', cats.map(([k,ko,col])=>({type:'bar', orientation:'h', name:ko, y:E.map(e=>e.name), x:E.map(e=>e[k]),
+  marker:{color:col}, hovertemplate:`%{y}<br>${ko} %{x:+.0f}%<extra></extra>`})),
+  base({barmode:'group', bargap:0.25, bargroupgap:0.08, showlegend:true, legend:{orientation:'h', y:1.06, x:0, font:FONT},
+    margin:{l:150,r:16,t:30,b:40}, yaxis:{autorange:'reversed', tickfont:Object.assign({},FONT,{color:C.ink})},
+    xaxis:Object.assign(base().xaxis,{title:{text:'평소 같은 요일 대비 판매 변화(%)',font:FONT}, zeroline:true, zerolinecolor:C.axis})}), CFG);
+const S = D.shap;
+Plotly.newPlot('chart-shap', [{type:'bar', orientation:'h', y:S.map(r=>r.k), x:S.map(r=>r.v), marker:{color:C.s[0]},
+  text:S.map(r=>fmt(r.v,0)+'%'), textposition:'outside', cliponaxis:false, textfont:{color:C.ink,size:12}, hovertemplate:'%{y} %{x:.1f}%<extra></extra>'}],
+  base({margin:{l:170,r:40,t:4,b:30}, yaxis:{autorange:'reversed', tickfont:Object.assign({},FONT,{color:C.ink})}}), CFG);
+document.getElementById('tbl-snap').innerHTML = `<thead><tr><th>카테고리</th><th>SNAP 지급일 판매 변화</th><th>가격 5%↑ 내린 주 비율</th><th>그 주 판매 변화</th></tr></thead><tbody>${
+  D.snap.map(r=>`<tr><td>${r.k}</td><td>${r.snap>0?'+':''}${fmt(r.snap,1)}%</td><td>${fmt(r.pshare,2)}%</td><td>${r.plift>0?'+':''}${fmt(r.plift,0)}%</td></tr>`).join('')}</tbody>`;
+document.getElementById('price-note').textContent = D.price_note;
+})();
+</script>
+</body>
+</html>

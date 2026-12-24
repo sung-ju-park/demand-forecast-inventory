@@ -1,0 +1,6 @@
+{
+  "smooth": "CrostonSBA+idx",
+  "erratic": "CrostonSBA+idx",
+  "intermittent": "TSB+idx",
+  "lumpy": "ETS"
+}
