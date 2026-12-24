@@ -36,7 +36,7 @@ def fig_ladder():
     ax.set_xlim(0.4, max(v) + 0.15)
     ax.set_xlabel("WRMSSE (fold2·3 평균, 낮을수록 좋음)   괄호: '지난주 같은 요일' 대비 개선")
     ax.set_title("모델을 한 단계씩 쌓았을 때 오차가 어떻게 줄었나")
-    viz.note(ax, "회색: 규칙·통계 모델, 파란색: 머신러닝. '어제 판매량 그대로'(Naive)는 1.6~1.8로 너무 커서 그림에서 뺐다.")
+    viz.note(ax, "회색: 규칙·통계 모델, 파란색: 머신러닝. '어제 판매량 그대로'(Naive)는 약 1.9로 너무 커서 그림에서 뺐다. 평균 앙상블은 평가 구간을 본 뒤 고른 것이라 참고용.")
     fig.savefig(FIG / "03_model_ladder.png")
     plt.close(fig)
 

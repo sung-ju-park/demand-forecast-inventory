@@ -92,8 +92,8 @@ def main():
     vs_top = [{"name": r["예측"], "w": r["WRMSSE"], "gap": 0 if k == 0 else r["1위 대비 차이(%)"], "bias": r["편향(%)"],
                "mine": "이 프로젝트" in r["예측"]} for k, r in vt.iterrows()]
     for r in vs_top:
-        if r["name"].startswith("LightGBM + "):
-            r["name"] = r["name"].replace("(이 프로젝트)", "(이 프로젝트, 참고용)")
+        if "LightGBM + " in r["name"]:
+            r["name"] = r["name"].replace("(참고) ", "").replace("(이 프로젝트)", "(이 프로젝트, 참고용)")
 
     cur = pd.read_csv(TAB / "inventory_curve.csv")
     summ = pd.read_csv(TAB / "inventory_summary.csv")
@@ -113,15 +113,20 @@ def main():
     for t in inv_tab:
         t["vs_rule"] = (t["inv95"] / rule - 1) * 100
     best = [t for t in inv_tab if t["key"] == "LightGBM"][0]
+    sr = summ.set_index("모델")
+    nostock = np.mean([(1 - sr.loc[labels["LightGBM"], f"{f} 품절의심 제외 채움률95% 재고금액($)"]
+                        / sr.loc[labels["WeekdayMean4"], f"{f} 품절의심 제외 채움률95% 재고금액($)"]) * 100 for f in ["fold2", "fold3"]])
     drop = [t for t in inv_tab if t["key"] == "LightGBM_drop_short"][0]
     inv = {"curves": curves, "table": inv_tab, "xmin": 80,
            "sub": f"예측 방법만 바꾸고 발주 규칙은 똑같이 두었습니다(주 1회 발주, {L}일 뒤 입고, 품절 시 판매 손실). "
                   f"목표 분위수를 50%~99%로 바꿔 가며 점을 찍었고, 아래·오른쪽에 있을수록 같은 재고로 더 많이 팔았다는 뜻입니다. "
-                  f"채움률 95%를 맞출 때 LightGBM은 현업에서 흔히 쓰는 '최근 4주 같은 요일 평균'보다 평균 재고 금액이 {-best['vs_rule']:.0f}% 적었습니다. "
-                  f"일시 품절 구간을 빼고 학습한 LightGBM은 판매량 기준 오차(WRMSSE)는 더 나빴는데도 재고는 {-drop['vs_rule']:.0f}%로 가장 적게 들었고, "
-                  f"비용 가정 9가지를 바꿔 봐도 총비용이 가장 낮았습니다.",
+                  f"채움률 95%를 맞출 때 LightGBM은 현업에서 흔히 쓰는 '최근 4주 같은 요일 평균'보다 평균 재고 금액이 {-best['vs_rule']:.1f}% 적었습니다. "
+                  f"일시 품절 구간을 빼고 학습한 LightGBM은 판매량 기준 오차(WRMSSE)는 더 나빴는데도 재고가 {-drop['vs_rule']:.1f}% 적게 들어 가장 적었습니다. "
+                  f"두 LightGBM의 차이는 1~2%로 크지 않지만, 비용 가정 9가지 × 2구간에서 한 번도 뒤집히지 않았습니다.",
            "note": "fold2·fold3 두 구간 평균, 캘리포니아 4개 매장 12,196개 상품×매장 합계. 재고 금액은 하루 평균 보유 재고 × 판매 가격. "
-                   "안전재고는 바로 이전 구간에서 실제로 나온 예측오차로 정해서, 시뮬레이션 구간의 정답은 발주 계산에 쓰지 않았습니다."}
+                   "안전재고는 바로 이전 구간에서 실제로 나온 예측오차로 정해서, 시뮬레이션 구간의 정답은 발주 계산에 쓰지 않았습니다. "
+                   f"주의: 평가 기간에 품절이 의심된 상품을 빼고 다시 계산하면 LightGBM의 재고 절감은 현업식 규칙 대비 약 {nostock:.1f}%로 줄어듭니다. "
+                   "실제 매장에서 품절로 판매가 멈춘 기간에도 시뮬레이션 속 매장에는 재고가 남아 있게 되는데, 판매가 멈춘 것을 빨리 알아채는 모델이 그만큼 유리해지기 때문입니다."}
 
     ev = pd.read_csv(TAB / "event_lift.csv")
     piv = ev.pivot_table(index="행사", columns="카테고리", values="판매 변화(%)")
@@ -141,7 +146,7 @@ def main():
     facts = [
         {"v": "12,196개", "k": "상품×매장, 28일 예측"},
         {"v": f"{(1 - w['LightGBM'] / w['WeekdayMean4']) * 100:.0f}%", "k": "현업식 규칙(최근 4주 같은 요일 평균)보다 오차 감소"},
-        {"v": f"{-best['vs_rule']:.0f}%", "k": "같은 채움률(95%)에 필요한 재고 감소 (현업식 규칙 대비)"},
+        {"v": f"{nostock:.1f}~{-best['vs_rule']:.1f}%", "k": "같은 채움률(95%)에 필요한 재고 감소 (현업식 규칙 대비)"},
         {"v": f"{(mine3 / win - 1) * 100:+.1f}%", "k": "M5 대회 1위 대비 오차 (같은 기준)"},
     ]
     data = {"facts": facts, "series": series, "fc_models": FC_MODELS, "fc_default": ["LightGBM", "sNaive"],

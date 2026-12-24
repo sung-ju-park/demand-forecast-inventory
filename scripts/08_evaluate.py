@@ -25,7 +25,7 @@ LADDER = [  # (단계, 키, 이름)
     ("3. 머신러닝", "LightGBM_drop_stockout", "LightGBM (품절·장기 공백 전부 학습 제외)"),
     ("3. 머신러닝", "LightGBM_drop_short", "LightGBM (일시 품절 구간만 학습 제외)"),
     ("3. 머신러닝", "LightGBM", "LightGBM (전체 학습)"),
-    ("3. 머신러닝", "Ensemble", "LightGBM + 패턴별 선택 평균"),
+    ("3. 머신러닝", "Ensemble", "(참고) LightGBM + 패턴별 선택 평균"),
 ]
 TOP = {"0001 YJ_STU": "M5 대회 1위 (YJ_STU)", "0002 Matthias": "M5 대회 2위 (Matthias)", "0003 mf": "M5 대회 3위 (mf)"}
 EVAL = ["fold2", "fold3"]
@@ -62,7 +62,7 @@ def main():
         live = ca.sales[:, :FOLDS[f]].sum(1) > 0
         df["fold3 sNaive보다 나은 시계열(%)"] = [
             float((scorers[f].bottom_rmsse(load_fc(f, k))[live] < sn[live]).mean() * 100) for k in df.key]
-    df.round(4).to_csv(TAB / "model_ladder.csv", index=False, encoding="utf-8-sig")
+    df.round(6).to_csv(TAB / "model_ladder.csv", index=False, encoding="utf-8-sig")
     show = df[["단계", "모델", "fold1 WRMSSE", "fold2 WRMSSE", "fold3 WRMSSE", "평가 WRMSSE(fold2·3 평균)",
                "FVA: 지난주 같은 요일 대비 개선(%)", "WAPE(%) 평균", "편향(%) 평균", "fold3 sNaive보다 나은 시계열(%)"]]
     print(show.round(3).to_string(index=False))
@@ -81,7 +81,7 @@ def main():
     cp = pd.DataFrame(comp)
     w1 = cp.loc[0, "WRMSSE"]
     cp["1위 대비 차이(%)"] = (cp.WRMSSE / w1 - 1) * 100
-    cp.round(4).to_csv(TAB / "vs_m5_top.csv", index=False, encoding="utf-8-sig")
+    cp.round(6).to_csv(TAB / "vs_m5_top.csv", index=False, encoding="utf-8-sig")
     print(cp.round(4).to_string(index=False))
 
     # 수준별 비교 (fold3)
